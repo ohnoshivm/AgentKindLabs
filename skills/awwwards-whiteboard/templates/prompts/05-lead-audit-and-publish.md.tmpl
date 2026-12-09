@@ -1,0 +1,24 @@
+# Prompt 05 — Lead Quality Gate, Visual Montage Audit & Publishing ({{BRAND}})
+
+Run this final verification checklist in `{{WORKSPACE}}` before delivering the whiteboard links:
+
+1. **Automated audit & deduplication**:
+   ```bash
+   python3 tools/audit.py --fix --montage
+   ```
+   Confirm `Findings: 0` (every section meets target pick counts, zero duplicate domains/sources within a section, every `"how"` carries `[code]`/`[asset]`/`[frame]`/`[data]`/`[inference]`, zero misplaced `awwwards_url` values, zero tiny/blank media files).
+2. **Visual poster verification**:
+   Open `board/qa/montage-home.jpg` and `board/qa/montage-pages.jpg`. Scan every tile for Chrome error pages, cookie modals, or mid-transition blank frames. Re-extract any weak poster with `python3 tools/cut.py <ID> <source> <t0> <t1> --poster-at <sec>`.
+3. **Build & split boards (under the 512-file artifact limit)**:
+   ```bash
+   python3 tools/board_delta.py delta
+   ```
+   Verify `over_limit: false` in `board/publish/delta-home.json` and `board/publish/delta-pages.json`. If any split board approaches 500 files, add a third group split in `board/publish/boards.json` (for example separating `"system"` and `"page"`).
+4. **Playwright WebKit QA**:
+   ```bash
+   cd board && (python3 -m http.server 8787 --bind 127.0.0.1 --directory . >/dev/null 2>&1 & pid=$!; trap "kill $pid 2>/dev/null || true" EXIT; sleep 1; node qa/check.mjs)
+   ```
+   Confirm every desktop (`1440×900`), phone (`390×844`), Content Security Policy (CSP), drawer playback, and 5s pan check (`layoutReads: 0`, active videos `<= 10`) reports `PASS` (`0` failures). Set `BOARD_URL` if serving on a port other than `8787`.
+5. **Publish or serve**:
+   - **Claude artifact boards**: Upload `delta-home.json` and `delta-pages.json` in 256-path batches via `mcp__claude-artifacts__publish_files`, store the returned URLs in `board/publish/boards.json`, re-run `board_delta.py delta` once if URLs were newly added so cross-board header links appear, publish `data.json`, and run `python3 tools/board_delta.py commit <board>`.
+   - **Local unified board**: Serve `board/` directly on `http://127.0.0.1:8787/` to view all sections and studio clips on one unsplit canvas.

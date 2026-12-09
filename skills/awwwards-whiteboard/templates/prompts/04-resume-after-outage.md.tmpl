@@ -1,0 +1,10 @@
+Resume lane `your_lane_id` in `{{WORKSPACE}}` after an interruption (session restart, network drop, or provider quota reset).
+
+## Idempotent resume protocol — never restart from scratch
+1. Read `{{WORKSPACE}}/BRIEF.md` and your previous log `logs/your_lane_id.md`.
+2. Inspect what already exists on disk:
+   - `candidates/<SECTION>.json` (keep existing candidate lists)
+   - `refs/<SECTION>.json` or `refs-gpt/<SECTION>.json` (keep all completed picks — **never overwrite an existing section file with an empty skeleton**)
+   - `ls rec/queue/ | grep '^your_lane_id-'` and `ls -d rec/your_lane_id-* 2>/dev/null` (check which recordings already finished or remain queued; never resubmit an ID already in `rec/` or `rec/queue/`)
+3. Pick up from the first unfinished section or incomplete pick count. Run sequential network commands only (`--max-time 20`, no parallel curl), verify every cut sheet `sheets/<PICK-ID>.jpg` visually, and save each section file incrementally as you finish each pick.
+4. Append your resume checkpoint and final summary to `logs/your_lane_id.md`.

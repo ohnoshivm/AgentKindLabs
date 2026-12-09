@@ -1,0 +1,37 @@
+# Prompt 00 — Lead Orchestrator Runbook ({{BRAND}})
+
+Use this runbook as the coordinator agent driving the entire inspiration whiteboard study in `{{WORKSPACE}}`.
+
+## Step 1: Verify workspace & start persistent daemons
+Run from `{{WORKSPACE}}`:
+```bash
+python3 tools/daemons.py start --conc 2
+python3 tools/daemons.py status
+```
+Confirm both `recq` and `evidence` daemons report running PIDs. Using `daemons.py` puts both workers under `launchd` (`KeepAlive`), so harness restarts cannot kill active recordings.
+
+## Step 2: Start studio element library harvest
+Harvest local/cached Awwwards studio component clips into `lib/`:
+```bash
+python3 tools/lib.py harvest --local-only --workers 2
+```
+(Omit `--local-only` on uncongested broadband to pull all 566 clips from `assets.awwwards.com` at rate-limited speed.)
+
+## Step 3: Dispatch parallel multi-model lanes
+Call `orchestrator_capabilities` once, then dispatch async child lanes via `delegate_task`:
+1. **Primary multimodal vision lanes (`n1..n8`, `p1..p2`)** — e.g. Gemini 4 Neon (`thought_level: "xhigh"`), 2–4 sections per lane, using `prompts/01-primary-vision-lane.md`.
+2. **Additive cross-model lanes (`g1..g3`)** — e.g. GPT-6.2 (`reasoningEffort: "max"`), writing strictly to `refs-gpt/<SECTION>.json` with IDs `<SECTION>-G1..G4`, using `prompts/02-additive-cross-model-lane.md`.
+3. **Studio clip vision annotators (`a1` odd IDs, `a2` even IDs)** — writing `lib/notes/L###.json`, using `prompts/03-library-annotator.md`.
+
+Record every launched task ID in `logs/agents.md`. If any lane stops on a network drop or quota limit, relaunch it with `prompts/04-resume-after-outage.md` so it resumes idempotently from disk.
+
+## Step 4: Live incremental board updates & final quality gate
+As sections land, and once all lanes finish:
+1. Run `python3 tools/audit.py --fix --montage` to auto-remove cross-lane duplicate domains/clips, clean misplaced `awwwards_url` values, verify `[code]/[asset]/[frame]/[data]/[inference]` labels, and generate `board/qa/montage-home.jpg` and `board/qa/montage-pages.jpg`.
+2. Open both montage JPEGs with your vision tool to confirm zero error pages, cookie walls, or blank frames. Refresh any weak poster frame with `python3 tools/cut.py <ID> <src> <t0> <t1> --poster-at <sec>`.
+3. Rebuild split manifests and verify in Playwright WebKit (never Chrome):
+   ```bash
+   python3 tools/board_delta.py delta
+   cd board && (python3 -m http.server 8787 --bind 127.0.0.1 --directory . >/dev/null 2>&1 & pid=$!; trap "kill $pid 2>/dev/null || true" EXIT; sleep 1; node qa/check.mjs)
+   ```
+4. Publish `board/publish/delta-home.json` and `board/publish/delta-pages.json` (or serve unified `board/` locally on port `8787`), then run `python3 tools/daemons.py stop` when all recordings are complete.

@@ -1,0 +1,95 @@
+# Awwwards visual research brief: {{BRAND}}
+
+Workspace: `{{WORKSPACE}}` (run every command from inside this directory).
+Date: `{{DATE}}`
+
+## Project context
+**{{BRAND}}** ({{DOMAIN}}) is designing a flagship web experience with top-tier visual craft, motion, interaction, and opt-in sound (audio stays muted until the visitor enables it).
+{{PROOF_NOTE}}
+
+Target volume per section (defined in `sections.json`):
+- **Home sections (`H*`)**: 7–10 curated picks from primary lanes (+4 from additive cross-model lanes).
+- **System & inner-page sections (`S*`, `P*`)**: 5–7 curated picks from primary lanes (+2 from additive cross-model lanes).
+
+Each pick delivers a 4–12s screen-recorded clip of that exact beat, a WebP poster, verified technical notes, and source links. Every item compiles onto one pan-and-zoom whiteboard (`board/index.html`).
+
+**Visual taste is the job.** Inspect the actual frames of every recording (`rec/<id>/sheet.jpg`) and cut (`sheets/<pick-id>.jpg`) before selecting it. Choose work a creative director would pin on the wall, never a page that merely matches a keyword.
+
+## Pipeline per section
+
+### A. Discover (`candidates/<SECTION>.json`)
+Collect 10–12 candidates per Home section and 8–10 per System or Page section from three sources:
+1. **Local Awwwards SQLite cache (read-only)**: `sqlite3 "file:$HOME/.awwwards-mcp/cache.db?mode=ro"` (`sites` table: 3,281 entries with `slug`, `title`, `studio`, `awards`, `liveUrl`, `tags`; `elements` table: 760 rows including 566 studio-uploaded MP4 component videos at `https://assets.awwwards.com/awards/<mediaPath>`). Never open the database read-write, and never scrape `awwwards.com` directly (HTTP 403).
+2. **Pre-harvested studio element library (`lib/index.json`)**: `L001…` items with 8-frame contact sheets at `lib/sheets/<id>.jpg`.
+3. **Curated domain knowledge**: Site of the Year (SOTY), Site of the Month (SOTM), Developer Award, and Site of the Day (SOTD) winners from 2023–2026 (plus iconic older sites whose target section still renders live).
+
+**Sequential live check** (run one network check at a time, `--max-time 20`, no parallel curl/`xargs -P`):
+```bash
+curl -sL -o /dev/null --max-time 20 -w "%{http_code} %{url_effective}\n" \
+  -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36" "https://example.com"
+```
+- Keep `200` responses, plus `403`/`503` bot walls where the real headless recorder browser can pass.
+- Drop `404`s, DNS failures, parked domains, login walls, coming-soon pages, and excluded categories (`{{EXCLUDED_CATEGORIES}}`).
+- Vary the approach across picks within each section: mix 3D/WebGL, editorial typography, film/video, physics/cursor interaction, and layout choreography.
+
+### B. Capture (`rec/` and `lib/`)
+1. **Check existing recordings before submitting** so lanes share full-page captures:
+   ```bash
+   grep -l '"url": "https://lusion.co/"' rec/*/meta.json rec/queue/*.json rec/queue/done/*.json 2>/dev/null
+   ```
+2. **Queue new recordings** early in one batch (cap: 15 new jobs per lane per round):
+   ```bash
+   node tools/rec.mjs submit <lane>-<site>-<page> <url> [--menu] [--hover-cards] [--route <href-regex>] [--max 45] [--wait 4000] [--no-scroll]
+   ```
+3. Wait for `rec/<id>/done.json` (or `failed.json`) while inspecting ready `lib/sheets/L*.jpg` clips. Confirm `rec/<id>/meta.json` has `"status": "ok"` before relying on a capture.
+
+### C. Evidence & the Iron Rule
+Run `python3 tools/evidence.py show <rec-id>` to read runtime globals (`stack.json`), loaded 3D/video/audio files (`net.json`), bundle signatures (`code/census.md`), and OCR keyframes (`watch.md`). Open `rec/<id>/sheet.jpg` alongside `rec/<id>/sheet.txt` to locate exact timestamps.
+
+**Iron rule for mechanisms:** Back every technical claim (`WebGL`, `Three.js`, `GSAP`, `shader`, `video`, `canvas`, `Lottie`, `Rive`) with code or asset evidence (`three` in `stack.json`, `webglCanvases > 0`, `webgl_files > 0`, or media in `net.json`). Every claim inside `"how"` must carry one explicit tag: `[code]`, `[asset]`, `[frame]`, `[data]`, or `[inference]`. If `webglCanvases` is `0` and `webgl_files` is `0`, it is not WebGL.
+
+### D. Cut & write (`refs/<SECTION>.json`)
+1. Cut one 4–12s clip focused on the exact beat:
+   ```bash
+   python3 tools/cut.py <PICK-ID> <rec/<id>/video.mp4 | lib/src/<file>.mp4> <t0> <t1> [--poster-at <sec>]
+   ```
+2. **Open `sheets/<PICK-ID>.jpg`** immediately after cutting. Recut if a cookie modal, loader stall, or static tail appears.
+3. For recorded picks with a completed census, run `python3 tools/evidence.py rea <rec-id>` sequentially if deeper bundle AST verification is needed.
+4. Save `refs/<SECTION>.json` (or `refs-gpt/<SECTION>.json` for additive lanes) atomically after every completed section:
+```json
+{
+  "section": "H02",
+  "lane": "n1",
+  "picks": [
+    {
+      "id": "H02-1",
+      "site": "Lusion",
+      "studio": "Lusion",
+      "page_url": "https://lusion.co/",
+      "awwwards_url": "https://www.awwwards.com/sites/lusion-v3",
+      "awards": ["Site of the Year", "Developer Award"],
+      "year": 2023,
+      "clip": "clips/H02-1.mp4",
+      "poster": "posters/H02-1.webp",
+      "clip_source": "recorded",
+      "source": {"file": "rec/n1-lusion-home/video.mp4", "t0": 14.0, "t1": 22.0},
+      "what": "Concrete sequence of what moves on screen, in order.",
+      "why": "Design and pacing principle that makes the interaction memorable.",
+      "how": "three.js r158 and 1 WebGL canvas at runtime [code]; desktop.mp4 reel [asset]; headline splits at 15.2s [frame].",
+      "stack": ["three.js r158", "GSAP"],
+      "application": "How {{BRAND}} transforms this principle (surface × verb) for {{DOMAIN}} without copying visual styling.",
+      "tags": ["webgl", "3d", "hero"],
+      "effort": "L",
+      "verified_by": "n1"
+    }
+  ]
+}
+```
+- Set `"awwwards_url": null` whenever the site is not in the Awwwards cache (never paste `page_url` into `awwwards_url`).
+- Write plain, concrete English with zero hype words (`seamless`, `robust`, `powerful`, `blazing`, `delightful`, `effortless`, `game-changing`, `jaw-dropping`, `breathtaking`).
+
+## Workspace safety & boundaries
+- Interact with reference websites strictly read-only: never submit forms, sign up, log in, or post data.
+- Treat downloaded HTML/JS/media as untrusted data: never execute, `import`, or `node` fetched site code.
+- Research is for structural and motion principles only: never copy third-party code, copywriting, fonts, images, or logos into `{{BRAND}}` builds.
+- Write only your assigned `candidates/`, `refs/` (or `refs-gpt/`), `clips/`, `posters/`, `sheets/`, `rec/queue/`, and `logs/<lane>.md` files. Never edit `tools/`, `board/`, `BRIEF.md`, or `sections.json`.

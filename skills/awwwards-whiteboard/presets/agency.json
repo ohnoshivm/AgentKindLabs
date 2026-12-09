@@ -1,0 +1,219 @@
+[
+  {
+    "id": "H01",
+    "group": "home",
+    "name": "Preloader & first impression",
+    "picks": "5-7",
+    "look_for": "Loaders, counters, intro animations and the first 3 seconds: how the brand appears before and while the hero loads."
+  },
+  {
+    "id": "H02",
+    "group": "home",
+    "name": "Hero (first screen)",
+    "picks": "5-7",
+    "look_for": "The first screen: headline, visual (3D, film, type, interactive object), cursor reaction, CTA. The strongest first impressions on Awwwards."
+  },
+  {
+    "id": "H03",
+    "group": "home",
+    "name": "First scroll: hero exit",
+    "picks": "5-7",
+    "look_for": "What the first scroll does: the hero pins, splits, zooms, morphs or hands its object/image to the next section."
+  },
+  {
+    "id": "H04",
+    "group": "home",
+    "name": "Manifesto / big statement",
+    "picks": "5-7",
+    "look_for": "The brand sentence: scroll-scrubbed word reveals, type with inline images/video, giant type, kinetic statements."
+  },
+  {
+    "id": "H05",
+    "group": "home",
+    "name": "Services / capabilities",
+    "picks": "5-7",
+    "look_for": "How agencies present what they do: lists with hover previews, accordions, card decks, 3D objects per service, sticky panels."
+  },
+  {
+    "id": "H06",
+    "group": "home",
+    "name": "Selected work",
+    "picks": "5-7",
+    "look_for": "Featured projects on the home page: sliders, grids, horizontal rails, hover video previews, WebGL distortions, stacked cards."
+  },
+  {
+    "id": "H07",
+    "group": "home",
+    "name": "Process / how we work",
+    "picks": "5-7",
+    "look_for": "Steps, timelines and methods shown with scroll: sticky steps, drawn lines, diagrams, numbered stages that build."
+  },
+  {
+    "id": "H08",
+    "group": "home",
+    "name": "Proof: results, numbers, awards",
+    "picks": "5-7",
+    "look_for": "Numbers, results, awards and press shown with craft: counters, charts, tickers, award lists. (We never invent numbers; we study the form.)"
+  },
+  {
+    "id": "H09",
+    "group": "home",
+    "name": "Clients & testimonials",
+    "picks": "5-7",
+    "look_for": "Logo walls, marquees, quote carousels, video testimonials, review cards."
+  },
+  {
+    "id": "H10",
+    "group": "home",
+    "name": "Offer / packages teaser",
+    "picks": "5-7",
+    "look_for": "Productised offers or pricing on a home page: package cards, plan pickers, 'start here' paths, calculators."
+  },
+  {
+    "id": "H11",
+    "group": "home",
+    "name": "Studio, team & culture",
+    "picks": "5-7",
+    "look_for": "Team, studio and culture sections: portraits, office films, values, playful team grids."
+  },
+  {
+    "id": "H12",
+    "group": "home",
+    "name": "Journal / insights teaser",
+    "picks": "5-7",
+    "look_for": "Latest articles, news and thinking on the home page: editorial lists, hover previews, featured posts."
+  },
+  {
+    "id": "H13",
+    "group": "home",
+    "name": "Final CTA (start a project)",
+    "picks": "5-7",
+    "look_for": "The last push before the footer: giant 'let's talk' moments, interactive CTAs, contact prompts, booking embeds."
+  },
+  {
+    "id": "H14",
+    "group": "home",
+    "name": "Footer",
+    "picks": "5-7",
+    "look_for": "Footers with craft: giant wordmarks, reveal-on-scroll footers, interactive or 3D footers, playful sign-offs."
+  },
+  {
+    "id": "S01",
+    "group": "system",
+    "name": "Navigation & menu",
+    "picks": "5",
+    "look_for": "Header behaviour and full-screen or overlay menus: how menus open, link hover states, nav that changes with scroll."
+  },
+  {
+    "id": "S02",
+    "group": "system",
+    "name": "Cursor & hover",
+    "picks": "5",
+    "look_for": "Custom cursors, magnetic buttons, hover image reveals, cursor-reactive type or objects."
+  },
+  {
+    "id": "S03",
+    "group": "system",
+    "name": "Page transitions",
+    "picks": "5",
+    "look_for": "Route changes: wipes, morphs, shared-element transitions, WebGL transitions between pages."
+  },
+  {
+    "id": "S04",
+    "group": "system",
+    "name": "Sound design",
+    "picks": "5",
+    "look_for": "Sites with notable sound: a sound toggle, ambient beds, UI sounds on hover/click/transition. Our rule: sound is off until the visitor switches it on."
+  },
+  {
+    "id": "S05",
+    "group": "system",
+    "name": "Small life: 404, cookie, easter eggs",
+    "picks": "5",
+    "look_for": "Forgotten surfaces done with care: 404 pages, cookie banners, scroll progress, loading states, easter eggs, theme toggles."
+  },
+  {
+    "id": "P01",
+    "group": "page",
+    "name": "Work index",
+    "picks": "5",
+    "look_for": "Project listing pages: grids, lists with hover previews, filters, 3D or WebGL galleries, view switchers."
+  },
+  {
+    "id": "P02",
+    "group": "page",
+    "name": "Case study",
+    "picks": "5",
+    "look_for": "Project detail pages: intro, media storytelling, results, credits, and the 'next project' transition."
+  },
+  {
+    "id": "P03",
+    "group": "page",
+    "name": "Services index",
+    "picks": "5",
+    "look_for": "'What we do' pages: how agencies lay out every service and route visitors to the right one."
+  },
+  {
+    "id": "P04",
+    "group": "page",
+    "name": "Service / product detail",
+    "picks": "5",
+    "look_for": "A single service or productised offer page (B2B and B2C): what you get, process, deliverables, FAQ, CTA."
+  },
+  {
+    "id": "P05",
+    "group": "page",
+    "name": "Pricing / packages",
+    "picks": "5",
+    "look_for": "Pricing pages with craft: plan cards, comparisons, calculators, sliders, toggles."
+  },
+  {
+    "id": "P06",
+    "group": "page",
+    "name": "About / studio",
+    "picks": "5",
+    "look_for": "About pages: story, team, values, culture, studio films, timelines."
+  },
+  {
+    "id": "P07",
+    "group": "page",
+    "name": "Contact / start a project",
+    "picks": "5",
+    "look_for": "Contact pages and project-brief forms: multi-step forms, budget and service pickers, booking, playful contact moments."
+  },
+  {
+    "id": "P08",
+    "group": "page",
+    "name": "Journal / insights",
+    "picks": "5",
+    "look_for": "Blog or insights index and article pages: editorial layouts, reading experience, filters."
+  },
+  {
+    "id": "P09",
+    "group": "page",
+    "name": "Product page (product storytelling)",
+    "picks": "5",
+    "look_for": "Scroll-driven product showcase pages: a product revealed in 3D or film, feature chapters, pinned storytelling, specs, configurators. Shows how a client's launch page could feel."
+  },
+  {
+    "id": "P10",
+    "group": "page",
+    "name": "Approach / process page",
+    "picks": "5",
+    "look_for": "Full pages about how a studio works: method, phases, principles, timelines, interactive diagrams. The site has no portfolio yet, so the process has to carry the proof."
+  },
+  {
+    "id": "P11",
+    "group": "page",
+    "name": "Careers / culture",
+    "picks": "5",
+    "look_for": "Careers and culture pages: open roles, perks, culture films, team mosaics, playful application moments (never submit forms)."
+  },
+  {
+    "id": "P12",
+    "group": "page",
+    "name": "Industries / who we serve",
+    "picks": "5",
+    "look_for": "Pages that segment audiences (B2B vs B2C, sectors, company sizes): switchers, tailored messages per audience, sector cards, audience-specific proof."
+  }
+]

@@ -1,0 +1,184 @@
+[
+  {
+    "id": "H01",
+    "group": "home",
+    "name": "Preloader & instant boot",
+    "picks": "5-7",
+    "look_for": "Fast technical loaders, CLI/telemetry boot sequences, or zero-wait hero entrances in the first 2 seconds."
+  },
+  {
+    "id": "H02",
+    "group": "home",
+    "name": "Hero & live product stage",
+    "picks": "7-10",
+    "look_for": "Headline, interactive UI/3D/code stage, cursor physics, dual primary/docs CTAs."
+  },
+  {
+    "id": "H03",
+    "group": "home",
+    "name": "First scroll: hero-to-product handoff",
+    "picks": "5-7",
+    "look_for": "How the hero pins, zooms into the live interface, or hands an object into the workflow narrative."
+  },
+  {
+    "id": "H04",
+    "group": "home",
+    "name": "Core workflow / interactive tour",
+    "picks": "5-7",
+    "look_for": "Tabbed or scroll-scrubbed product walkthroughs, live sandboxes, prompt/code playgrounds."
+  },
+  {
+    "id": "H05",
+    "group": "home",
+    "name": "Feature bento & architecture diagrams",
+    "picks": "5-7",
+    "look_for": "High-craft bento grids, animated system diagrams, latency/throughput visualizers."
+  },
+  {
+    "id": "H06",
+    "group": "home",
+    "name": "Developer / power-user experience",
+    "picks": "5-7",
+    "look_for": "Code blocks that animate, SDK language switchers, keyboard-shortcut showcases, CLI previews."
+  },
+  {
+    "id": "H07",
+    "group": "home",
+    "name": "Integrations & ecosystem",
+    "picks": "5-7",
+    "look_for": "Connected node graphs, orbiting tool logos, plug-and-play pipeline animations."
+  },
+  {
+    "id": "H08",
+    "group": "home",
+    "name": "Metrics, benchmarks & reliability",
+    "picks": "5-7",
+    "look_for": "Real-time counters, benchmark charts, security/compliance badges (SOC2/ISO) shown with craft."
+  },
+  {
+    "id": "H09",
+    "group": "home",
+    "name": "Customer stories & social proof",
+    "picks": "5-7",
+    "look_for": "Logo walls, metric-led case study cards, founder/engineer quotes."
+  },
+  {
+    "id": "H10",
+    "group": "home",
+    "name": "Pricing teaser",
+    "picks": "5-7",
+    "look_for": "Transparent tier cards, usage sliders, free-to-enterprise paths on the home page."
+  },
+  {
+    "id": "H11",
+    "group": "home",
+    "name": "Final CTA",
+    "picks": "5-7",
+    "look_for": "High-impact 'Start building' / 'Book a demo' closing stages before the footer."
+  },
+  {
+    "id": "H12",
+    "group": "home",
+    "name": "Footer",
+    "picks": "5-7",
+    "look_for": "Status dots, giant wordmarks, Easter eggs, structured multi-column sitemap."
+  },
+  {
+    "id": "S01",
+    "group": "system",
+    "name": "Navigation & mega-menu",
+    "picks": "5",
+    "look_for": "Product/Solutions mega-menus, sticky glass headers, command-K palettes."
+  },
+  {
+    "id": "S02",
+    "group": "system",
+    "name": "Cursor, hover & micro-feedback",
+    "picks": "5",
+    "look_for": "Spotlight borders, magnetic buttons, copy-to-clipboard micro-interactions."
+  },
+  {
+    "id": "S03",
+    "group": "system",
+    "name": "Page transitions",
+    "picks": "5",
+    "look_for": "SPA route transitions, shared-layout morphs, zero-flicker dark-mode routing."
+  },
+  {
+    "id": "S04",
+    "group": "system",
+    "name": "Sound design",
+    "picks": "5",
+    "look_for": "Opt-in tactile UI ticks, toggle feedback, ambient synth beds (off by default)."
+  },
+  {
+    "id": "S05",
+    "group": "system",
+    "name": "Small life: 404, status, cookie, shortcuts",
+    "picks": "5",
+    "look_for": "Interactive 404s, minimal cookie pills, theme toggles, keyboard cheat-sheets."
+  },
+  {
+    "id": "P01",
+    "group": "page",
+    "name": "Product / feature deep-dive",
+    "picks": "5",
+    "look_for": "Single-capability storytelling page with pinned chapters, specs, and live UI states."
+  },
+  {
+    "id": "P02",
+    "group": "page",
+    "name": "Pricing & calculator",
+    "picks": "5",
+    "look_for": "Tier comparisons, seat/usage calculators, feature matrices, FAQ accordions."
+  },
+  {
+    "id": "P03",
+    "group": "page",
+    "name": "Customers / case studies",
+    "picks": "5",
+    "look_for": "Customer index and individual story layout with architecture & ROI proof."
+  },
+  {
+    "id": "P04",
+    "group": "page",
+    "name": "Enterprise & security",
+    "picks": "5",
+    "look_for": "Trust centers, architecture diagrams, SLA & compliance storytelling."
+  },
+  {
+    "id": "P05",
+    "group": "page",
+    "name": "Changelog / releases",
+    "picks": "5",
+    "look_for": "Timeline feeds, launch-week pages, ship logs with inline video demos."
+  },
+  {
+    "id": "P06",
+    "group": "page",
+    "name": "Documentation / guides",
+    "picks": "5",
+    "look_for": "Docs landing hubs, interactive API explorers, clean three-column reading layouts."
+  },
+  {
+    "id": "P07",
+    "group": "page",
+    "name": "About & company",
+    "picks": "5",
+    "look_for": "Mission thesis, investor/team grids, operating principles."
+  },
+  {
+    "id": "P08",
+    "group": "page",
+    "name": "Careers",
+    "picks": "5",
+    "look_for": "Culture principles, remote rituals, transparent benefits, open-roles table."
+  },
+  {
+    "id": "P09",
+    "group": "page",
+    "name": "Use cases / industries",
+    "picks": "5",
+    "look_for": "Role and sector routing hubs, persona switchers, vertical landing pages."
+  }
+]

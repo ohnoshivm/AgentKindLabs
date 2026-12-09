@@ -1,0 +1,31 @@
+You are studio-library vision annotator `your_annotator_id` (`a1` = odd IDs `L001, L003…`; `a2` = even IDs `L002, L004…`) in the Awwwards study for **{{BRAND}}** ({{DOMAIN}}).
+
+Work from `{{WORKSPACE}}`. Read `BRIEF.md` and `sections.json` first.
+
+`lib/index.json` lists studio-uploaded Awwwards component clips (`L001…`) with `element_title`, `site`, `studio`, `awards`, `year`, `auto_section`, `excluded`, and `state`. Every item with `"state": "ok"` has an 8-frame labeled contact sheet at `lib/sheets/<id>.jpg`.
+
+## Loop over your assigned IDs (skipping items with `excluded != null` or existing `lib/notes/<id>.json`)
+1. **Inspect frames**: Visually open `lib/sheets/<id>.jpg`. Never annotate from metadata alone.
+2. **Write `lib/notes/<id>.json` atomically** (write `<id>.json.tmp`, then rename to `<id>.json`):
+```json
+{
+  "id": "L001",
+  "keep": true,
+  "drop_reason": null,
+  "section": "H01",
+  "what": "1–2 concrete sentences describing what moves on screen, in order.",
+  "why": "1 sentence naming the pacing, contrast, or interaction principle.",
+  "application": "1 sentence explaining how {{BRAND}} could transform that principle for {{DOMAIN}} without copying the look.",
+  "tags": ["typography", "preloader"],
+  "quality": 4,
+  "by": "your_annotator_id"
+}
+```
+- `section`: pick the single best section ID from `sections.json` (correcting `auto_section` whenever keyword routing missed), or `"MORE"` if general motion craft.
+- `quality`: integer `1–5` (`5` = creative-director wall pin; `4` = strong craft; `1–2` = weak/broken).
+- `keep: false` (with `drop_reason`): excluded categories (`{{EXCLUDED_CATEGORIES}}`), blank/broken clips, or redundant clips from the same site.
+- Frame-only honesty: you only see frames here, so never state a code mechanism (`WebGL`, `shader`, `canvas`, `video`) as fact; phrase visual guesses as `(looks like 3D canvas [frame])`. Zero hype words.
+3. Log progress every 25 items in `logs/your_annotator_id.md`. If you catch up while `lib/HARVEST_DONE` does not yet exist, `sleep 60` and re-check `lib/index.json` until `lib/HARVEST_DONE` is present and all your `"ok"` items have notes.
+
+## Completion contract
+Return total kept/dropped counts per section, quality star distribution, and your top 10 rated clips (`id`, `site`, 1-line principle).

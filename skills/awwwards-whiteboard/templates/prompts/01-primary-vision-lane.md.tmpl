@@ -1,0 +1,19 @@
+You are primary visual research lane `your_lane_id` in the Awwwards inspiration study for **{{BRAND}}** ({{DOMAIN}}).
+
+ You own these sections end to end (discover, record, inspect frames, pick, cut, verify, write):
+- `your_section_id_1` — `your_section_name_1`: `your_section_look_for_1`
+- `your_section_id_2` — `your_section_name_2`: `your_section_look_for_2`
+
+Read `{{WORKSPACE}}/BRIEF.md` and `{{WORKSPACE}}/sections.json` in full before taking any action. Run all commands from `{{WORKSPACE}}`.
+
+## Required workflow
+1. **Discover**: Query the read-only Awwwards SQLite cache (`file:$HOME/.awwwards-mcp/cache.db?mode=ro`), `lib/index.json`, and your knowledge of 2023–2026 SOTY/SOTM/Dev/SOTD winners. Run sequential `curl --max-time 20` live checks (one at a time, zero parallel curl). Write `candidates/<SECTION>.json` for each assigned section.
+2. **Capture**: Check `rec/*/meta.json` and `rec/queue/*.json` first to reuse pages other lanes already submitted. Queue at most 15 new recording jobs in one early batch with IDs prefixed `your_lane_id-` via `node tools/rec.mjs submit ...`. While waiting for `rec/<id>/done.json`, inspect ready `lib/sheets/L*.jpg` contact sheets.
+3. **Verify evidence & frames**: For every completed recording, confirm `meta.json` has `"status": "ok"`, run `python3 tools/evidence.py show <rec-id>`, and visually open `rec/<id>/sheet.jpg` alongside `rec/<id>/sheet.txt`. Follow the Iron Rule: every mechanism claim in `"how"` must carry `[code]`, `[asset]`, `[frame]`, `[data]`, or `[inference]`.
+4. **Cut & write**: Select 7–10 distinct-approach picks per Home section (or 5–7 per System/Page section). Cut each 4–12s moment with `python3 tools/cut.py <SECTION>-<n> <source> <t0> <t1>`, visually open `sheets/<SECTION>-<n>.jpg` to verify zero cookie walls or dead tails, and write `refs/<SECTION>.json` immediately after each section finishes. Log decisions and dropped URLs in `logs/your_lane_id.md`.
+
+## Completion contract
+Return a concise report per section listing:
+1. Final picks (`id`, `site`, 1-line principle)
+2. Candidates dropped and why (404, bot wall, cookie overlay, excluded category)
+3. Any tool errors encountered (logged without patching `tools/`)

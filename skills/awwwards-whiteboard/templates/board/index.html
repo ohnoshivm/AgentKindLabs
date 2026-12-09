@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inspiration whiteboard</title>
+  <link id="board-font" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&display=swap">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: light-dark(#f5f6f7, #16181b);
+      --surface: light-dark(#fff, #202327);
+      --zone: light-dark(#ffffff9c, #2023277a);
+      --ink: light-dark(#171b20, #f1f2f4);
+      --muted: light-dark(#52606c, #adb6bf);
+      --line: light-dark(#dce1e5, #394149);
+      --dot: light-dark(#c7cdd3, #424951);
+      --hover: light-dark(#edf0f2, #2b3036);
+      --media: light-dark(#e9edef, #292e33);
+      --shadow: light-dark(#1626360b, #00000026);
+      --accent: light-dark(#096173, #a3dce5);
+      --award: light-dark(#e9f3f5, #233a41);
+      --tile-width: 400px;
+      --tile-gap: 24px;
+      font-family: "Inter Tight", Inter, system-ui, sans-serif;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); overflow: hidden; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .45; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    .app { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; }
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px;
+      padding: 14px 22px; border-bottom: 1px solid var(--line); background: var(--surface);
+      position: relative; z-index: 2;
+    }
+    .identity { min-width: 0; }
+    h1 { margin: 0; font-size: 23px; line-height: 1.15; font-weight: 700; letter-spacing: -.028em; }
+    .board-nav { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0; font-size: 13px; line-height: 1.3; }
+    .board-nav a { color: inherit; text-underline-offset: 3px; }
+    .board-nav [aria-current] { font-weight: 700; }
+    #summary { margin: 4px 0 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
+    .tools, .camera-controls, .zoom-steps, .search-form { display: flex; align-items: center; gap: 8px; }
+    .tools { min-width: 0; flex-wrap: wrap; }
+    .search-form { min-width: 0; }
+    .search-field { position: relative; width: clamp(150px, 16vw, 235px); }
+    #search {
+      width: 100%; min-height: 38px; padding: 0 31px 0 10px; border: 1px solid var(--line);
+      border-radius: 7px; background: var(--canvas); font-size: 14px;
+    }
+    #search::placeholder { color: var(--muted); opacity: 1; }
+    .search-field kbd {
+      position: absolute; right: 9px; top: 8px; display: grid; place-items: center;
+      width: 21px; height: 22px; border: 1px solid var(--line); border-radius: 4px;
+      color: var(--muted); font: inherit; font-size: 12px; pointer-events: none;
+    }
+    .search-field:focus-within kbd, #search:not(:placeholder-shown) + kbd { display: none; }
+    #match-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .control {
+      min-height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px;
+      background: var(--surface); font-size: 14px; font-weight: 600; white-space: nowrap;
+    }
+    .control:hover:not(:disabled) { background: var(--hover); }
+    #index-toggle[aria-expanded="true"] { background: var(--hover); }
+    .zoom-steps { gap: 0; }
+    .zoom-steps .control { border-radius: 0; width: 36px; padding: 0; }
+    .zoom-steps .control + .control { margin-left: -1px; }
+    .zoom-steps .control:first-child { border-radius: 7px 0 0 7px; }
+    .zoom-steps .control:last-child { border-radius: 0 7px 7px 0; }
+    .zoom-steps .control:focus-visible { position: relative; z-index: 1; }
+    .zoom-steps .step { font-size: 20px; font-weight: 500; }
+    #zoom-value { width: 58px; font-variant-numeric: tabular-nums; }
+    .library-filter { display: flex; align-items: center; gap: 3px; font-size: 14px; }
+    .library-filter span { margin-right: 5px; color: var(--muted); }
+    .library-filter .control { min-width: 38px; padding-inline: 7px; border-color: transparent; }
+    .library-filter [aria-pressed="true"] { border-color: var(--line); background: var(--hover); }
+
+    .workspace { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+    .index {
+      grid-column: 1; grid-row: 1; width: 244px; min-height: 0; padding: 16px 9px;
+      overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line);
+      scrollbar-width: thin; z-index: 1;
+    }
+    .index section + section { margin-top: 18px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .index h2 { margin: 0 8px 5px; font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .index-link {
+      display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 5px; align-items: baseline;
+      padding: 6px 8px; border-radius: 5px; color: inherit; font-size: 13px; line-height: 1.23;
+      text-decoration: none;
+    }
+    .index-link:hover, .index-link[aria-current] { background: var(--hover); }
+    .index-link:focus-visible { outline-offset: -2px; }
+    .index-id, .index-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    .viewport {
+      grid-column: 2; grid-row: 1; position: relative; min-width: 0; min-height: 0;
+      overflow: clip; cursor: grab; touch-action: none; user-select: none; background-color: var(--canvas);
+      background-image: radial-gradient(circle, var(--dot) .8px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .viewport.dragging { cursor: grabbing; }
+    .viewport.dragging * { cursor: inherit; }
+    #world {
+      position: absolute; inset: 0 auto auto 0; display: flex; align-items: flex-start; gap: 160px;
+      width: max-content; transform-origin: 0 0; will-change: transform;
+    }
+    .zone { padding: 50px; border: 1px solid var(--line); border-radius: 30px; background: var(--zone); }
+    .zone-group + .zone-group { margin-top: 84px; padding-top: 68px; border-top: 1px solid var(--line); }
+    .zone-title {
+      margin: 0 0 34px; font-size: 78px; line-height: 1.02; font-weight: 600; letter-spacing: -.052em;
+    }
+    .rows { display: grid; gap: 28px; }
+    .board-row { display: grid; grid-template: 462px / 332px max-content; gap: 18px var(--tile-gap); }
+    .row-heading, .tile, .coming {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 15px;
+      box-shadow: 0 5px 14px var(--shadow);
+    }
+    .row-heading { display: flex; flex-direction: column; min-height: 0; padding: 27px; }
+    .section-id, .row-count { margin: 0; color: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; }
+    .row-heading h3 {
+      margin: 34px 0 13px; font-size: 37px; line-height: 1.04; font-weight: 650; letter-spacing: -.035em;
+    }
+    .look-for { margin: 0; color: var(--muted); font-size: 19px; line-height: 1.42; }
+    .row-count { margin-top: auto; padding-top: 18px; }
+    .picks { display: flex; gap: var(--tile-gap); align-items: stretch; min-width: 0; }
+    .studio-block { grid-column: 2; }
+    .studio-title { margin: 0 0 10px; font-size: 19px; font-weight: 650; }
+    .studio-tiles {
+      --tile-width: 260px; --tile-gap: 16px;
+      display: grid; grid-template-columns: repeat(8, var(--tile-width)); gap: var(--tile-gap);
+      width: max-content;
+    }
+    .studio-tiles .tile-body { padding: 10px 12px 12px; }
+    .studio-tiles .tile-body h4 { font-size: 20px; }
+    .studio-tiles .award { padding-inline: 5px; font-size: 11px; }
+    .studio-tiles .tile-note, .studio-tiles .links, .element-title { font-size: 14px; }
+    .element-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .tile-note.pending { color: var(--muted); }
+
+    .tile { position: relative; display: flex; flex-direction: column; flex: 0 0 var(--tile-width); width: var(--tile-width); min-width: 0; }
+    .tile[data-selected] { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .tile.dimmed { opacity: .28; }
+    .tile.dimmed:focus-within { opacity: 1; }
+    .tile-media {
+      position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+      border-radius: 14px 14px 0 0; background: var(--media);
+    }
+    .tile-media img, .tile-media video {
+      position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
+      pointer-events: none;
+    }
+    .tile-media video { opacity: 0; }
+    .tile-media video.previewing { opacity: 1; }
+    .tile-body { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 13px 16px 14px; }
+    .tile-body h4 { margin: 0; font-size: 25px; line-height: 1.15; letter-spacing: -.026em; }
+    .tile-open {
+      display: block; width: 100%; padding: 0; border: 0; background: transparent;
+      font: inherit; color: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tile-open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+    .tile-open:focus-visible { outline: 0; }
+    .tile-open:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .tile:hover:not(.dimmed) { border-color: var(--muted); }
+    .awards { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tile .awards { flex-wrap: nowrap; overflow: hidden; }
+    .award {
+      display: inline-block; max-width: 100%; padding: 2px 7px; border-radius: 4px;
+      color: var(--accent); background: var(--award); font-size: 13px; font-weight: 650;
+      line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tile-note {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      margin: 0; font-size: 16px; line-height: 1.27; overflow-wrap: anywhere;
+    }
+    .tile-note.application { color: var(--muted); }
+    .application strong { font-weight: 650; }
+    .links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+    .links a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .tile .links {
+      align-self: flex-start; position: relative; z-index: 1;
+      margin-top: auto; padding-top: 3px; font-size: 15px; color: var(--muted);
+    }
+    .coming {
+      display: grid; place-items: center; flex: 0 0 var(--tile-width); width: var(--tile-width); min-height: 185px;
+      margin: 0; border-style: dashed; color: var(--muted); background: transparent; box-shadow: none;
+      font-size: 20px;
+    }
+    .load-error { margin: 28px; padding: 16px; border-radius: 8px; background: var(--surface); }
+
+    #drawer {
+      position: fixed; inset: 0 0 0 auto; margin: 0; width: min(560px, 100vw); height: 100dvh;
+      max-width: none; max-height: none; padding: 0; border: 0; border-left: 1px solid var(--line);
+      overflow-y: auto; overscroll-behavior: contain; color: var(--ink); background: var(--surface);
+      box-shadow: -8px 0 32px var(--shadow);
+    }
+    #drawer::backdrop { background: #12192346; }
+    .drawer-bar {
+      position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-bottom: 1px solid var(--line); background: var(--surface);
+    }
+    #drawer-close { margin-left: auto; }
+    .drawer-position { margin: 0 2px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .drawer-body { padding: 24px 22px 38px; }
+    #drawer-title { margin: 0; font-size: 37px; line-height: 1.04; font-weight: 700; letter-spacing: -.04em; }
+    .drawer-meta:not(:empty), .drawer-awards:not(:empty) { margin: 8px 0 0; }
+    .drawer-meta { margin: 0; font-size: 15px; color: var(--muted); }
+    #drawer-video {
+      display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain;
+      margin: 19px 0; border-radius: 9px; background: #131619;
+    }
+    .drawer-details { display: grid; gap: 14px; margin: 0 0 18px; }
+    .drawer-note { display: grid; grid-template-columns: 106px minmax(0, 1fr); gap: 8px; }
+    .drawer-note dt { font-weight: 650; line-height: 1.42; }
+    .drawer-note dd { margin: 0; line-height: 1.42; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .drawer-body .links { color: var(--muted); font-size: 15px; }
+
+    @media (max-width: 699px) {
+      .toolbar { gap: 10px; padding: 12px 16px; }
+      h1 { font-size: 21px; }
+      .identity, .tools { width: 100%; }
+      .search-form, .search-field { flex: 1; width: auto; min-width: 0; }
+      #search { padding-right: 9px; font-size: 16px; }
+      .search-field kbd, .camera-controls { display: none; }
+      .library-filter { flex-basis: 100%; }
+      .library-filter .control { min-height: 34px; }
+      .workspace { display: block; }
+      .index { position: absolute; inset: 0 auto 0 0; width: min(280px, 86vw); box-shadow: 12px 0 30px var(--shadow); }
+      .index-link { min-height: 36px; padding-block: 9px; }
+      .viewport {
+        height: 100%; overflow: auto; overscroll-behavior: contain; cursor: auto;
+        touch-action: auto; user-select: auto;
+      }
+      #world {
+        position: relative; display: block; width: auto; transform: none !important;
+        will-change: auto; padding-block: 22px 30px;
+      }
+      .zone { padding: 0; border: 0; border-radius: 0; background: transparent; }
+      .zone-group + .zone-group, .zone + .zone { margin-top: 30px; padding-top: 0; border: 0; }
+      .zone-title { margin: 0 16px 12px; font-size: 34px; letter-spacing: -.035em; }
+      .rows { display: block; }
+      .board-row { display: block; margin-bottom: 22px; }
+      .row-heading {
+        min-height: 0; margin: 0 16px 8px; padding: 14px; border-radius: 10px; box-shadow: none;
+      }
+      .section-id, .row-count { font-size: 13px; }
+      .row-heading h3 { margin: 6px 0; font-size: 22px; }
+      .look-for { font-size: 15px; line-height: 1.32; }
+      .row-count { padding-top: 8px; }
+      .picks, .studio-tiles {
+        display: flex; width: auto;
+        gap: 12px; padding: 4px 16px 10px; overflow-x: auto; overscroll-behavior-inline: contain;
+        scroll-snap-type: x mandatory; scroll-padding-inline: 16px;
+      }
+      .tile, .coming { flex-basis: min(78vw, 360px); width: min(78vw, 360px); scroll-snap-align: start; }
+      .studio-block { margin-top: 12px; }
+      .studio-title { margin-inline: 16px; font-size: 16px; }
+      .studio-tiles .tile { flex-basis: min(78vw, 260px); width: min(78vw, 260px); }
+      .tile-body h4 { font-size: 22px; }
+      .tile-note { font-size: 15px; }
+      #drawer { width: 100vw; border-left: 0; }
+      .drawer-bar, .drawer-body { padding-inline: 16px; }
+      .drawer-note { grid-template-columns: 83px minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="identity">
+        <h1 id="board-title">Inspiration whiteboard</h1>
+        <p id="summary" aria-live="polite">Loading references…</p>
+        <nav class="board-nav" id="board-nav" aria-label="Boards" hidden></nav>
+      </div>
+      <div class="tools">
+        <form id="search-form" class="search-form" role="search">
+          <div class="search-field">
+            <input id="search" type="search" placeholder="Search references" aria-label="Search references" autocomplete="off">
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+          <output id="match-count" for="search" role="status" hidden></output>
+        </form>
+        <button class="control" id="index-toggle" type="button" aria-controls="index" aria-expanded="false">Sections</button>
+        <div class="library-filter" id="library-filter" role="group" aria-labelledby="library-label">
+          <span id="library-label">Library:</span>
+          <button class="control" type="button" data-library="all" aria-pressed="true">All</button>
+          <button class="control" type="button" data-library="top" aria-pressed="false">4★+</button>
+          <button class="control" type="button" data-library="off" aria-pressed="false">Off</button>
+        </div>
+        <div class="camera-controls" aria-label="Board zoom">
+          <div class="zoom-steps">
+            <button class="control step" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+            <button class="control" id="zoom-value" type="button" aria-label="Reset zoom to 100%" title="Reset zoom to 100%">100%</button>
+            <button class="control step" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          </div>
+          <button class="control" id="fit" type="button">Fit all</button>
+        </div>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="index" id="index" aria-label="Section index" hidden>
+        <nav id="section-links" aria-label="Sections"></nav>
+      </aside>
+      <main class="viewport" id="viewport" aria-label="Reference board" aria-busy="true">
+        <div id="world"></div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-bar">
+      <button class="control" id="previous" type="button">Previous</button>
+      <button class="control" id="next" type="button">Next</button>
+      <span class="drawer-position" id="drawer-position" aria-live="polite"></span>
+      <button class="control" id="drawer-close" type="button" autofocus>Close</button>
+    </div>
+    <div class="drawer-body">
+      <h2 id="drawer-title"></h2>
+      <p class="drawer-meta" id="drawer-meta"></p>
+      <div class="drawer-awards awards" id="drawer-awards"></div>
+      <video id="drawer-video" controls playsinline muted preload="metadata" aria-label="Reference clip"></video>
+      <dl class="drawer-details" id="drawer-details"></dl>
+      <div class="links" id="drawer-links"></div>
+    </div>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const byId = (id) => document.getElementById(id);
+    const fontStyles = byId("board-font");
+    const enableFont = () => { fontStyles.media = "all"; };
+    if (fontStyles.sheet) enableFont();
+    else fontStyles.addEventListener("load", enableFont, { once: true });
+
+    const viewport = byId("viewport");
+    const world = byId("world");
+    const rail = byId("index");
+    const railToggle = byId("index-toggle");
+    const search = byId("search");
+    const matchCount = byId("match-count");
+    const libraryFilter = byId("library-filter");
+    const libraryButtons = [...libraryFilter.querySelectorAll("button")];
+    const libraryKey = "awwwards-whiteboard:" + location.pathname;
+    let applicationLabel = "Application";
+    const appValue = (pick) => textValue(pick.application) || textValue(pick.for_brand);
+    const zoomValue = byId("zoom-value");
+    const drawer = byId("drawer");
+    const drawerVideo = byId("drawer-video");
+    const closeDrawer = byId("drawer-close");
+    const prevButton = byId("previous");
+    const nextButton = byId("next");
+    const phone = matchMedia("(max-width: 699px)");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    const groups = [
+      { id: "home", title: "Home page", index: "Home" },
+      { id: "system", title: "Site-wide systems", index: "Systems" },
+      { id: "page", title: "Inner pages", index: "Pages" },
+    ];
+    const awardNames = new Map([
+      ["site of the year", "SOTY"], ["site of the month", "SOTM"], ["developer award", "Dev"],
+      ["site of the day", "SOTD"], ["honorable mention", "HM"], ["honourable mention", "HM"],
+    ]);
+    const rows = new Map();
+    const tiles = [];
+    const tilesByNode = new WeakMap();
+    const phoneVisible = new Map();
+    const previews = new Set();
+    const camera = { x: 34, y: 29, scale: .82 };
+    const painted = { x: null, y: null, scale: 1 };
+    const pointers = new Map();
+
+    let viewportRect, worldWidth, worldHeight;
+    let needsLayout = true;
+    let frame = 0;
+    let flight = null;
+    let dragging = false;
+    let suppressClick = false;
+    let gestureScale = null;
+    let activeRow = null;
+    let selected = null;
+    let opener = null;
+    let matches = [];
+    let matchIndex = 0;
+    let libraryMode = "all";
+    let pickCount = 0;
+    let summarySuffix = "";
+    try { libraryMode = localStorage.getItem(libraryKey) || "all"; } catch {}
+    if (!libraryButtons.some((button) => button.dataset.library === libraryMode)) libraryMode = "all";
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function textValue(value) {
+      if (typeof value === "string") return value.trim();
+      return Number.isFinite(value) ? String(value) : "";
+    }
+
+    function listValues(value) {
+      return Array.isArray(value) ? value.map(textValue).filter(Boolean) : [textValue(value)].filter(Boolean);
+    }
+
+    function mediaUrl(value, extension) {
+      const validPath = /^media\/(?:lib\/)?[A-Za-z0-9][A-Za-z0-9._-]*\.(mp4|webp)$/;
+      return typeof value === "string" && validPath.test(value) && value.endsWith(extension) ? "./" + value : "";
+    }
+
+    function addAwards(container, awards, shorten = false) {
+      container.replaceChildren(...listValues(awards).map((award) => {
+        const chip = element("span", "award", (shorten && awardNames.get(award.toLowerCase())) || award);
+        chip.title = award;
+        return chip;
+      }));
+    }
+
+    function addLinks(container, pick) {
+      container.replaceChildren();
+      for (const [label, value] of [["Live site", pick.page_url], ["Awwwards", pick.awwwards_url]]) {
+        if (typeof value !== "string") continue;
+        let url;
+        try { url = new URL(value); } catch { continue; }
+        if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+        const link = element("a", "", label);
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        container.append(link);
+      }
+    }
+
+    function makeTile(pick, block) {
+      const node = element("article", "tile");
+      node.dataset.id = pick.id;
+      const media = element("div", "tile-media");
+      const poster = mediaUrl(pick.poster, ".webp");
+      const clip = mediaUrl(pick.clip, ".mp4");
+      const image = element("img");
+      image.alt = "";
+      image.decoding = "async";
+      image.loading = "lazy";
+      image.draggable = false;
+      if (poster) image.src = poster;
+      media.append(image);
+
+      const body = element("div", "tile-body");
+      const title = element("h4");
+      const site = textValue(pick.site);
+      const button = element("button", "tile-open", site || pick.element_title);
+      button.type = "button";
+      if (block.library && site) button.setAttribute("aria-label", site + " · " + pick.element_title);
+      title.append(button);
+      body.append(title);
+      if (block.library && site) body.append(element("p", "element-title tile-note", pick.element_title));
+      if (listValues(pick.awards).length) {
+        const awards = element("div", "awards");
+        addAwards(awards, pick.awards, true);
+        body.append(awards);
+      }
+      const what = textValue(pick.what);
+      body.append(element("p", what ? "tile-note" : "tile-note pending", what || "Notes coming"));
+      if (!block.library && appValue(pick)) {
+        const note = element("p", "tile-note application");
+        note.append(element("strong", "", applicationLabel), document.createTextNode(" " + appValue(pick)));
+        body.append(note);
+      }
+      const links = element("div", "links");
+      addLinks(links, pick);
+      if (links.children.length) body.append(links);
+      node.append(media, body);
+
+      const searchable = [pick.site, pick.studio, pick.element_title, pick.tags, pick.what, pick.why, pick.how, appValue(pick), pick.stack];
+      const tile = { node, media, poster, clip, pick, block, button, searchText: searchable.flatMap(listValues).join(" ").toLowerCase() };
+      tilesByNode.set(node, tile);
+      tiles.push(tile);
+      return tile;
+    }
+
+    function makeBlock(items, row, library = false) {
+      const strip = element("div", library ? "studio-tiles" : "picks");
+      const block = { node: strip, strip, row, library, tiles: [] };
+      for (const item of items) {
+        const tile = makeTile(item, block);
+        block.tiles.push(tile);
+        strip.append(tile.node);
+      }
+      block.visible = block.tiles;
+      if (library) {
+        block.node = element("div", "studio-block");
+        block.title = element("h3", "studio-title");
+        block.node.append(block.title, strip);
+      } else if (!items.length) {
+        strip.append(element("p", "coming", "Coming"));
+      }
+      return block;
+    }
+
+    function addIndexLink(id, name, row, indexList) {
+      const link = element("a", "index-link");
+      link.href = "#" + id;
+      row.indexCount = element("span", "index-count");
+      link.append(element("span", "index-id", id), element("span", "", name), row.indexCount);
+      link.addEventListener("click", (event) => {
+        if (location.hash === link.hash && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+          event.preventDefault();
+          showSection(id);
+        }
+      });
+      row.link = link;
+      indexList.append(link);
+      rows.set(id, row);
+    }
+
+    function makeRow(section, indexList) {
+      const node = element("section", "board-row");
+      node.dataset.section = section.id;
+      const heading = element("div", "row-heading");
+      const title = element("h3", "", section.name);
+      title.id = "heading-" + section.id;
+      node.setAttribute("aria-labelledby", title.id);
+      const count = element("p", "row-count");
+      heading.append(element("p", "section-id", section.id), title, element("p", "look-for", section.look_for), count);
+      const row = { node, heading, count, picks: section.picks.length };
+      row.curated = makeBlock(section.picks, row);
+      node.append(heading, row.curated.node);
+      if (section.library?.length) {
+        row.library = makeBlock(section.library, row, true);
+        node.append(row.library.node);
+      }
+      addIndexLink(section.id, section.name, row, indexList);
+      return node;
+    }
+
+    function renderBoards(data) {
+      if (typeof data.board_title === "string" && data.board_title.trim()) {
+        byId("board-title").textContent = data.board_title;
+        document.title = data.board_title;
+      }
+      const nav = byId("board-nav");
+      for (const board of Array.isArray(data.boards) ? data.boards : []) {
+        const label = textValue(board?.label);
+        if (!label) continue;
+        if (board.current) {
+          const here = element("span", "", label);
+          here.setAttribute("aria-current", "page");
+          nav.append(here);
+          continue;
+        }
+        let url;
+        try { url = new URL(board.url); } catch { continue; }
+        if (url.protocol !== "https:" || url.hostname !== "claude.ai") continue;
+        const link = element("a", "", label + " ↗");
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        nav.append(link);
+      }
+      nav.hidden = nav.childElementCount < 2;
+    }
+
+    function render(data) {
+      if (typeof data.application_label === "string" && data.application_label.trim()) applicationLabel = data.application_label.trim();
+      renderBoards(data);
+      const homeZone = element("div", "zone");
+      const otherZone = element("div", "zone");
+      const links = document.createDocumentFragment();
+      for (const group of groups) {
+        if (!data.sections.some((item) => item.group === group.id)) continue;
+        const groupNode = element("section", "zone-group");
+        const title = element("h2", "zone-title", group.title);
+        title.id = "zone-" + group.id;
+        groupNode.setAttribute("aria-labelledby", title.id);
+        const groupRows = element("div", "rows");
+        const indexList = element("section");
+        indexList.append(element("h2", "", group.index));
+        for (const section of data.sections.filter((item) => item.group === group.id)) {
+          groupRows.append(makeRow(section, indexList));
+        }
+        groupNode.append(title, groupRows);
+        (group.id === "home" ? homeZone : otherZone).append(groupNode);
+        links.append(indexList);
+      }
+      if (data.more?.length) {
+        const node = element("section", "zone-group");
+        const heading = element("h2", "zone-title", "More motion from Awwwards");
+        heading.id = "zone-more";
+        node.dataset.section = "MORE";
+        node.setAttribute("aria-labelledby", heading.id);
+        const indexList = element("section");
+        const row = { node, heading, picks: 0, more: indexList };
+        row.library = makeBlock(data.more, row, true);
+        node.append(heading, row.library.node);
+        otherZone.append(node);
+        addIndexLink("MORE", "More motion", row, indexList);
+        links.append(indexList);
+      }
+      world.append(homeZone, otherZone);
+      byId("section-links").append(links);
+      const buildDate = new Date((data.built || data.date) + "T00:00:00Z");
+      const dateLabel = Number.isNaN(buildDate.getTime()) ? "" : new Intl.DateTimeFormat(
+        "en", { dateStyle: "medium", timeZone: "UTC" },
+      ).format(buildDate);
+      pickCount = data.counts?.picks ?? data.sections.reduce((sum, section) => sum + section.picks.length, 0);
+      summarySuffix = [data.sections.length + " sections", dateLabel, data.mock ? "Mock data" : ""].filter(Boolean).join(" · ");
+      applyLibrary();
+      observePhoneTiles();
+    }
+
+    function applyLibrary() {
+      let visible = 0;
+      for (const row of rows.values()) {
+        const block = row.library;
+        if (block) {
+          block.visible = block.tiles.filter((tile) => {
+            tile.node.hidden = libraryMode === "off" || (libraryMode === "top" && tile.pick.quality < 4);
+            return !tile.node.hidden;
+          });
+          block.node.hidden = !block.visible.length;
+          block.title.textContent = "Studio clips from Awwwards (" + block.visible.length + ")";
+          if (row.more) {
+            row.node.hidden = row.more.hidden = block.node.hidden;
+            if (row.node.hidden && row === activeRow) markRow(null);
+          }
+        }
+        const clips = block?.visible.length || 0;
+        visible += clips;
+        row.indexCount.textContent = row.picks + " + " + clips;
+        if (row.count) row.count.textContent = row.picks + " picks · " + clips + " studio clips";
+      }
+      for (const button of libraryButtons) button.setAttribute("aria-pressed", String(button.dataset.library === libraryMode));
+      byId("summary").textContent = pickCount + " picks · " + visible + " studio clips · " + summarySuffix;
+      updateSearch();
+      invalidateLayout();
+    }
+
+    libraryFilter.addEventListener("click", (event) => {
+      const mode = event.target.dataset.library;
+      if (!mode || mode === libraryMode || !rows.size) return;
+      libraryMode = mode;
+      try { localStorage.setItem(libraryKey, mode); } catch {}
+      applyLibrary();
+    });
+
+    function setRail(open) {
+      rail.hidden = !open;
+      railToggle.setAttribute("aria-expanded", String(open));
+      invalidateLayout();
+    }
+
+    function markRow(row) {
+      if (row === activeRow) return;
+      activeRow?.link.removeAttribute("aria-current");
+      activeRow = row;
+      row?.link.setAttribute("aria-current", "location");
+    }
+
+    function invalidateLayout() {
+      needsLayout = true;
+      queueFrame();
+    }
+
+    function refreshLayout() {
+      if (!needsLayout) return;
+      needsLayout = false;
+      viewportRect = viewport.getBoundingClientRect();
+      if (phone.matches || !rows.size) return;
+      const origin = world.getBoundingClientRect();
+      const scale = painted.scale;
+      worldWidth = origin.width / scale;
+      worldHeight = origin.height / scale;
+
+      for (const row of rows.values()) if (!row.node.hidden) row.box = worldBox(row.heading, origin);
+      for (const tile of tiles) {
+        if (!tile.node.hidden) tile.mediaBox = worldBox(tile.media, origin);
+      }
+    }
+
+    function worldBox(node, origin = world.getBoundingClientRect()) {
+      const box = node.getBoundingClientRect();
+      const scale = painted.scale;
+      return {
+        left: (box.left - origin.left) / scale, top: (box.top - origin.top) / scale,
+        width: box.width / scale, height: box.height / scale,
+      };
+    }
+
+    function queueFrame() {
+      if (!frame) frame = requestAnimationFrame(paintFrame);
+    }
+
+    function paintFrame(now) {
+      frame = 0;
+      refreshLayout();
+      if (flight) {
+        const time = Math.max(0, Math.min(1, (now - flight.start) / 600));
+        const ease = 1 - (1 - time) ** 3;
+        for (const key of ["x", "y", "scale"]) {
+          camera[key] = flight.from[key] + (flight.to[key] - flight.from[key]) * ease;
+        }
+        if (time === 1) flight = null;
+      }
+      const wanted = visiblePreviews();
+      if (!phone.matches && (camera.x !== painted.x || camera.y !== painted.y || camera.scale !== painted.scale)) {
+        world.style.transform = "translate3d(" + camera.x + "px," + camera.y + "px,0) scale(" + camera.scale + ")";
+        Object.assign(painted, camera);
+        const label = Math.round(camera.scale * 100) + "%";
+        if (zoomValue.textContent !== label) zoomValue.textContent = label;
+      }
+      for (const tile of previews) if (!wanted.has(tile)) stopPreview(tile);
+      if (!flight) {
+        for (const tile of wanted) if (!previews.has(tile)) startPreview(tile);
+      } else {
+        queueFrame();
+      }
+    }
+
+    function project(box) {
+      return {
+        left: viewportRect.left + camera.x + box.left * camera.scale,
+        top: viewportRect.top + camera.y + box.top * camera.scale,
+        width: box.width * camera.scale, height: box.height * camera.scale,
+      };
+    }
+
+    function visiblePreviews() {
+      if (!tiles.length || drawer.open || document.hidden) return new Set();
+      const isPhone = phone.matches;
+      if (isPhone && !rail.hidden) return new Set();
+      const candidates = [];
+      const view = viewportRect;
+      const scale = isPhone ? 1 : camera.scale;
+      const left = isPhone ? view.left : -camera.x / scale;
+      const top = isPhone ? view.top : -camera.y / scale;
+      const right = left + view.width / scale;
+      const bottom = top + view.height / scale;
+      const centerX = (left + right) / 2;
+      const centerY = (top + bottom) / 2;
+      const focused = reducedMotion.matches ? document.activeElement : null;
+
+      function consider(tile, box) {
+        if (!box || !tile.clip || tile.previewFailed || tile.node.hidden || box.width * scale < 200) return;
+        if (box.left >= right || box.top >= bottom || box.left + box.width <= left || box.top + box.height <= top) return;
+        if (focused && tile !== hovered && !tile.node.contains(focused)) return;
+        const dx = box.left + box.width / 2 - centerX;
+        const dy = box.top + box.height / 2 - centerY;
+        candidates.push({ tile, distance: dx * dx + dy * dy });
+      }
+
+      if (isPhone) {
+        for (const [tile, box] of phoneVisible) consider(tile, box);
+      } else if (400 * scale >= 200) {
+        for (const tile of tiles) consider(tile, tile.mediaBox);
+      }
+      candidates.sort((a, b) => a.distance - b.distance);
+      return new Set(candidates.slice(0, 10).map(({ tile }) => tile));
+    }
+
+    const phoneObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const tile = tilesByNode.get(entry.target.parentNode);
+        if (entry.intersectionRatio > 0) phoneVisible.set(tile, entry.boundingClientRect);
+        else phoneVisible.delete(tile);
+      }
+      queueFrame();
+    }, { root: viewport, threshold: [.001, .5, 1] });
+
+    function observePhoneTiles() {
+      phoneObserver.disconnect();
+      phoneVisible.clear();
+      if (phone.matches) for (const tile of tiles) phoneObserver.observe(tile.media);
+    }
+
+    function startPreview(tile) {
+      const video = element("video");
+      video.preload = "none";
+      video.defaultMuted = video.muted = true;
+      video.playsInline = video.loop = true;
+      video.setAttribute("aria-hidden", "true");
+      video.tabIndex = -1;
+      tile.video = video;
+      previews.add(tile);
+      const failed = () => {
+        if (tile.video !== video) return;
+        tile.previewFailed = true;
+        stopPreview(tile);
+        queueFrame();
+      };
+      video.addEventListener("playing", () => video.classList.add("previewing"), { once: true });
+      video.addEventListener("error", failed, { once: true });
+      tile.media.append(video);
+      video.src = tile.clip;
+      video.play().catch(failed);
+    }
+
+    function stopPreview(tile) {
+      previews.delete(tile);
+      const video = tile.video;
+      tile.video = null;
+      unloadVideo(video);
+      video.remove();
+    }
+
+    function unloadVideo(video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+
+    function clampScale(scale) {
+      return Math.max(.05, Math.min(2, scale));
+    }
+
+    function flyTo(target, animate = true) {
+      if (!animate || reducedMotion.matches) {
+        flight = null;
+        Object.assign(camera, target);
+      } else {
+        flight = { from: { ...camera }, to: target, start: performance.now() };
+      }
+      queueFrame();
+    }
+
+    function fitAll() {
+      refreshLayout();
+      if (phone.matches || !worldWidth || !worldHeight) return;
+      const { width, height } = viewportRect;
+      const scale = clampScale(Math.min((width - 64) / worldWidth, (height - 64) / worldHeight));
+      flyTo({ x: (width - worldWidth * scale) / 2, y: (height - worldHeight * scale) / 2, scale });
+    }
+
+    function scrollToRow(row, tile) {
+      const behavior = reducedMotion.matches ? "instant" : "smooth";
+      const block = tile?.block || row.curated || row.library;
+      const target = tile?.block.library ? block.node : row.node;
+      const rowTop = target.getBoundingClientRect().top - viewportRect.top + viewport.scrollTop - 12;
+      const strip = block.strip;
+      const left = tile ? tile.node.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft - 16 : 0;
+      viewport.scrollTo({ top: rowTop, behavior });
+      strip.scrollTo({ left, behavior });
+    }
+
+    function showSection(id) {
+      const row = rows.get(id);
+      if (!row || row.node.hidden) return;
+      markRow(row);
+      refreshLayout();
+      if (phone.matches) {
+        setRail(false);
+        scrollToRow(row);
+        return;
+      }
+      const scale = Math.max(.7, Math.min(.84, viewportRect.width / 870));
+      flyTo({ x: 34 - row.box.left * scale, y: 32 - row.box.top * scale, scale });
+    }
+
+    function revealTile(tile, animate = true) {
+      const row = tile.block.row;
+      markRow(row);
+      refreshLayout();
+      if (phone.matches) {
+        scrollToRow(row, tile);
+        return;
+      }
+      const { left, top, width, height } = worldBox(tile.node);
+      const scale = Math.min(.95, (viewportRect.width - 52) / width, (viewportRect.height - 52) / height);
+      flyTo({
+        x: viewportRect.width / 2 - (left + width / 2) * scale,
+        y: viewportRect.height / 2 - (top + height / 2) * scale,
+        scale: clampScale(scale),
+      }, animate);
+    }
+
+    function routeHash() {
+      showSection(location.hash.slice(1));
+    }
+
+    function localPoint(clientX, clientY) {
+      const rect = viewportRect;
+      return Number.isFinite(clientX) && Number.isFinite(clientY)
+        ? { x: clientX - rect.left, y: clientY - rect.top }
+        : { x: rect.width / 2, y: rect.height / 2 };
+    }
+
+    function zoomAt(scale, from, to = from) {
+      flight = null;
+      const next = clampScale(scale);
+      const ratio = next / camera.scale;
+      camera.x = to.x - (from.x - camera.x) * ratio;
+      camera.y = to.y - (from.y - camera.y) * ratio;
+      camera.scale = next;
+      queueFrame();
+    }
+
+    function zoomCenter(scale) {
+      refreshLayout();
+      zoomAt(scale, localPoint());
+    }
+
+    function panBy(x, y) {
+      flight = null;
+      camera.x += x;
+      camera.y += y;
+      queueFrame();
+    }
+
+    function beginDrag() {
+      if (dragging) return;
+      dragging = true;
+      suppressClick = true;
+      viewport.classList.add("dragging");
+      for (const id of pointers.keys()) viewport.setPointerCapture(id);
+    }
+
+    viewport.addEventListener("pointerdown", (event) => {
+      if (phone.matches || event.button !== 0 || pointers.size === 2) return;
+      if (!pointers.size) suppressClick = false;
+      flight = null;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY });
+      if (pointers.size === 2) beginDrag();
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      const point = pointers.get(event.pointerId);
+      if (!point || phone.matches) return;
+      const { x, y } = point;
+      point.x = event.clientX;
+      point.y = event.clientY;
+      if (pointers.size === 1) {
+        if (!dragging && Math.hypot(point.x - point.startX, point.y - point.startY) < 5) return;
+        const fromX = dragging ? x : point.startX;
+        const fromY = dragging ? y : point.startY;
+        beginDrag();
+        panBy(point.x - fromX, point.y - fromY);
+        return;
+      }
+      refreshLayout();
+      const other = [...pointers.values()].find((value) => value !== point);
+      const before = Math.hypot(x - other.x, y - other.y);
+      const after = Math.hypot(point.x - other.x, point.y - other.y);
+      const origin = localPoint((x + other.x) / 2, (y + other.y) / 2);
+      const destination = localPoint((point.x + other.x) / 2, (point.y + other.y) / 2);
+      zoomAt(camera.scale * (before > 0 ? after / before : 1), origin, destination);
+    });
+
+    function endPointer(event) {
+      if (!pointers.delete(event.pointerId) || pointers.size) return;
+      dragging = false;
+      viewport.classList.remove("dragging");
+    }
+
+    window.addEventListener("pointerup", endPointer);
+    window.addEventListener("pointercancel", endPointer);
+    viewport.addEventListener("lostpointercapture", (event) => {
+      if (event.target === viewport) endPointer(event);
+    });
+    viewport.addEventListener("click", (event) => {
+      if (!suppressClick || !event.detail) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+    viewport.addEventListener("dragstart", (event) => {
+      if (!phone.matches) event.preventDefault();
+    });
+    viewport.addEventListener("wheel", (event) => {
+      if (phone.matches) return;
+      event.preventDefault();
+      if (gestureScale !== null) return;
+      refreshLayout();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportRect.height : 1;
+      if (event.ctrlKey || event.metaKey) {
+        zoomAt(camera.scale * Math.exp(-event.deltaY * unit * .0025), localPoint(event.clientX, event.clientY));
+      } else {
+        panBy(-event.deltaX * unit, -event.deltaY * unit);
+      }
+    }, { passive: false });
+    viewport.addEventListener("gesturestart", (event) => {
+      if (phone.matches) return;
+      event.preventDefault();
+      gestureScale = 1;
+    });
+    viewport.addEventListener("gesturechange", (event) => {
+      if (phone.matches || gestureScale === null || !event.scale) return;
+      event.preventDefault();
+      refreshLayout();
+      zoomAt(camera.scale * event.scale / gestureScale, localPoint(event.clientX, event.clientY));
+      gestureScale = event.scale;
+    });
+    viewport.addEventListener("gestureend", () => { gestureScale = null; });
+    let hovered = null;
+    world.addEventListener("pointerover", (event) => {
+      if (event.pointerType !== "touch") hovered = tilesByNode.get(event.target.closest(".tile"));
+      if (reducedMotion.matches) queueFrame();
+    });
+    world.addEventListener("pointerout", (event) => {
+      if (world.contains(event.relatedTarget)) return;
+      hovered = null;
+      if (reducedMotion.matches) queueFrame();
+    });
+    world.addEventListener("click", (event) => {
+      if (event.target.closest(".tile-open")) openReference(tilesByNode.get(event.target.closest(".tile")));
+    });
+    world.addEventListener("focusin", (event) => {
+      const tile = tilesByNode.get(event.target.closest(".tile"));
+      if (tile && !phone.matches && event.target.matches(":focus-visible")) {
+        refreshLayout();
+        const box = project(tile.mediaBox);
+        if (box.width < 240 || box.left < viewportRect.left || box.top < viewportRect.top
+          || box.left + box.width > viewportRect.right || box.top + box.height > viewportRect.bottom) revealTile(tile, false);
+      }
+      if (reducedMotion.matches) queueFrame();
+    });
+    world.addEventListener("focusout", () => { if (reducedMotion.matches) queueFrame(); });
+
+    function updateSearch() {
+      const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      matches = [];
+      matchIndex = 0;
+      for (const tile of tiles) {
+        const match = terms.every((term) => tile.searchText.includes(term));
+        tile.node.classList.toggle("dimmed", !match);
+        if (terms.length && match && !tile.node.hidden) matches.push(tile);
+      }
+      matchCount.hidden = !terms.length;
+      matchCount.textContent = matches.length + (matches.length === 1 ? " match" : " matches");
+    }
+
+    search.addEventListener("input", updateSearch);
+    byId("search-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!matches.length) return;
+      revealTile(matches[matchIndex]);
+      matchIndex = (matchIndex + 1) % matches.length;
+    });
+
+    function addDetail(list, label, value) {
+      if (!value) return;
+      const item = element("div", "drawer-note");
+      item.append(element("dt", "", label), element("dd", "", value));
+      list.append(item);
+    }
+
+    function sourceLabel(pick) {
+      const source = pick.source;
+      const clipSource = pick.clip_source === "recorded" ? "Recorded clip"
+        : pick.clip_source === "awwwards-element" ? "Awwwards element" : "";
+      const start = Number.isFinite(source?.t0) ? source.t0 + " s" : "";
+      const end = Number.isFinite(source?.t1) ? source.t1 + " s" : "";
+      const timing = start && end ? start + "–" + end : start || end;
+      return [clipSource, timing, textValue(source?.file)].filter(Boolean).join("\n");
+    }
+
+    function openReference(tile) {
+      if (selected === tile) return;
+      const { pick, block } = tile;
+      const index = block.visible.indexOf(tile);
+      if (!drawer.open) opener = tile.button;
+      selected?.node.removeAttribute("data-selected");
+      selected = tile;
+      tile.node.setAttribute("data-selected", "");
+      byId("drawer-title").textContent = block.library ? pick.element_title : pick.site;
+      byId("drawer-meta").textContent = [block.library ? pick.site : "", textValue(pick.studio), textValue(pick.year)].filter(Boolean).join(" · ");
+      byId("drawer-position").textContent = (index + 1) + " of " + block.visible.length;
+      addAwards(byId("drawer-awards"), pick.awards);
+      addLinks(byId("drawer-links"), pick);
+      const details = byId("drawer-details");
+      details.replaceChildren();
+      addDetail(details, "What", textValue(pick.what) || (block.library ? "Notes coming" : ""));
+      addDetail(details, "Why", textValue(pick.why));
+      addDetail(details, "How", textValue(pick.how));
+      addDetail(details, applicationLabel, appValue(pick));
+      addDetail(details, "Stack", listValues(pick.stack).join(", "));
+      addDetail(details, "Tags", listValues(pick.tags).join(", "));
+      if (block.library && pick.quality) addDetail(details, "Quality", pick.quality + " / 5");
+      addDetail(details, "Effort", textValue(pick.effort));
+      addDetail(details, "Source", sourceLabel(pick));
+
+      drawerVideo.pause();
+      drawerVideo.muted = true;
+      if (tile.poster) drawerVideo.poster = tile.poster;
+      else drawerVideo.removeAttribute("poster");
+      if (tile.clip) drawerVideo.src = tile.clip;
+      else unloadVideo(drawerVideo);
+      const focused = document.activeElement;
+      prevButton.disabled = index === 0;
+      nextButton.disabled = index === block.visible.length - 1;
+
+      if (!drawer.open) {
+        flight = null;
+        previews.forEach(stopPreview);
+        drawer.showModal();
+        closeDrawer.focus({ preventScroll: true });
+      } else if ((prevButton.disabled && focused === prevButton) || (nextButton.disabled && focused === nextButton)) {
+        closeDrawer.focus({ preventScroll: true });
+      }
+      drawer.scrollTop = 0;
+    }
+
+    function stepReference(offset) {
+      if (!drawer.open || !selected) return;
+      const group = selected.block.visible;
+      const tile = group[group.indexOf(selected) + offset];
+      if (tile) openReference(tile);
+    }
+
+    prevButton.addEventListener("click", () => stepReference(-1));
+    nextButton.addEventListener("click", () => stepReference(1));
+    closeDrawer.addEventListener("click", () => drawer.close());
+    drawer.addEventListener("click", (event) => {
+      if (event.target === drawer && event.clientX < drawer.getBoundingClientRect().left) drawer.close();
+    });
+    drawer.addEventListener("close", () => {
+      unloadVideo(drawerVideo);
+      drawerVideo.removeAttribute("poster");
+      selected?.node.removeAttribute("data-selected");
+      selected = null;
+      opener?.focus({ preventScroll: true });
+      opener = null;
+      queueFrame();
+    });
+
+    const keyPans = new Map([["ArrowLeft", [84, 0]], ["ArrowRight", [-84, 0]], ["ArrowUp", [0, 84]], ["ArrowDown", [0, -84]]]);
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = event.key;
+      if (drawer.open) {
+        if (key === "Escape") {
+          event.preventDefault();
+          drawer.close();
+        } else if ((key === "ArrowLeft" || key === "ArrowRight") && event.target !== drawerVideo) {
+          event.preventDefault();
+          stepReference(key === "ArrowRight" ? 1 : -1);
+        }
+        return;
+      }
+      if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (key === "/") {
+        event.preventDefault();
+        search.focus();
+      } else if (!phone.matches && keyPans.has(key)) {
+        event.preventDefault();
+        panBy(...keyPans.get(key));
+      } else if (!phone.matches && ["+", "=", "-", "0"].includes(key)) {
+        event.preventDefault();
+        if (key === "0") fitAll();
+        else zoomCenter(camera.scale * (key === "-" ? .8 : 1.25));
+      }
+    });
+
+    byId("zoom-out").addEventListener("click", () => zoomCenter(camera.scale * .8));
+    byId("zoom-in").addEventListener("click", () => zoomCenter(camera.scale * 1.25));
+    zoomValue.addEventListener("click", () => zoomCenter(1));
+    byId("fit").addEventListener("click", fitAll);
+    railToggle.addEventListener("click", () => setRail(rail.hidden));
+    window.addEventListener("hashchange", routeHash);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) previews.forEach(stopPreview);
+      else queueFrame();
+    });
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches && flight) flyTo(flight.to, false);
+      queueFrame();
+    });
+    phone.addEventListener("change", () => {
+      flight = null;
+      gestureScale = null;
+      pointers.clear();
+      dragging = false;
+      viewport.classList.remove("dragging");
+      setRail(!phone.matches);
+      observePhoneTiles();
+      routeHash();
+    });
+
+    const observer = new ResizeObserver(invalidateLayout);
+    observer.observe(viewport);
+    observer.observe(world);
+    setRail(!phone.matches);
+
+    async function boot() {
+      try {
+        const response = await fetch("./data.json");
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        render(await response.json());
+        if (location.hash) await document.fonts.ready;
+        invalidateLayout();
+        routeHash();
+      } catch {
+        viewport.append(element("p", "load-error", "Could not load the references. Build the board and serve it over HTTP."));
+        byId("summary").textContent = "References unavailable";
+      } finally {
+        viewport.setAttribute("aria-busy", "false");
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

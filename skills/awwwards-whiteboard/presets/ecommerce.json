@@ -1,0 +1,149 @@
+[
+  {
+    "id": "H01",
+    "group": "home",
+    "name": "Preloader & drop reveal",
+    "picks": "5-7",
+    "look_for": "Tactile brand reveal, lookbook flash sequence, or 3D object materialization."
+  },
+  {
+    "id": "H02",
+    "group": "home",
+    "name": "Hero: flagship product or campaign",
+    "picks": "7-10",
+    "look_for": "Full-bleed film, real-time 3D product hero, editorial typography, direct shop CTA."
+  },
+  {
+    "id": "H03",
+    "group": "home",
+    "name": "First scroll: object handoff",
+    "picks": "5-7",
+    "look_for": "Product rotates, explodes into components, or transitions into the collection rail."
+  },
+  {
+    "id": "H04",
+    "group": "home",
+    "name": "Featured collection / horizontal rail",
+    "picks": "5-7",
+    "look_for": "Tactile product carousels, hover quick-add, secondary angle/swatch swap on hover."
+  },
+  {
+    "id": "H05",
+    "group": "home",
+    "name": "Craft, materials & anatomy",
+    "picks": "5-7",
+    "look_for": "Scroll-scrubbed macro callouts, exploded views, ingredient or material origin stories."
+  },
+  {
+    "id": "H06",
+    "group": "home",
+    "name": "Editorial lookbook / shop-the-look",
+    "picks": "5-7",
+    "look_for": "Hotspot photography, split-screen editorial spreads paired with buyable SKUs."
+  },
+  {
+    "id": "H07",
+    "group": "home",
+    "name": "Category switcher",
+    "picks": "5-7",
+    "look_for": "Full-bleed hover-reactive category portals routing visitors by need or collection."
+  },
+  {
+    "id": "H08",
+    "group": "home",
+    "name": "Reviews, community & press",
+    "picks": "5-7",
+    "look_for": "Editorial press tickers, UGC reels, verified review layouts that avoid generic stars."
+  },
+  {
+    "id": "H09",
+    "group": "home",
+    "name": "Brand ethos / sustainability",
+    "picks": "5-7",
+    "look_for": "Manifesto typography, supply-chain transparency diagrams, founder film."
+  },
+  {
+    "id": "H10",
+    "group": "home",
+    "name": "Newsletter / drop signup & footer",
+    "picks": "5-7",
+    "look_for": "High-craft VIP access prompts and monumental brand footers."
+  },
+  {
+    "id": "S01",
+    "group": "system",
+    "name": "Navigation & collection drawer",
+    "picks": "5",
+    "look_for": "Visual mega-menus, cart badge counters, minimal floating headers."
+  },
+  {
+    "id": "S02",
+    "group": "system",
+    "name": "Slide-out cart & mini-bag",
+    "picks": "5",
+    "look_for": "Instant cart drawers, free-shipping progress bars, cross-sell micro-interactions."
+  },
+  {
+    "id": "S03",
+    "group": "system",
+    "name": "Page transitions & shared product morph",
+    "picks": "5",
+    "look_for": "Grid card morphs directly into the PDP hero without a hard reload."
+  },
+  {
+    "id": "S04",
+    "group": "system",
+    "name": "Cursor, zoom & sound",
+    "picks": "5",
+    "look_for": "Custom 'View/Drag' cursors, fabric/hardware sound toggles (off by default)."
+  },
+  {
+    "id": "S05",
+    "group": "system",
+    "name": "Small life: 404, size guide, cookie",
+    "picks": "5",
+    "look_for": "Interactive size finders, on-brand cookie notices, playful 404 pages."
+  },
+  {
+    "id": "P01",
+    "group": "page",
+    "name": "Collection / PLP (product listing)",
+    "picks": "5",
+    "look_for": "Filter/sort transitions, grid density toggles, inline editorial tiles."
+  },
+  {
+    "id": "P02",
+    "group": "page",
+    "name": "Product detail page (PDP)",
+    "picks": "7",
+    "look_for": "Sticky buy box, swatch/variant transitions, gallery zoom, specs & shipping accordions."
+  },
+  {
+    "id": "P03",
+    "group": "page",
+    "name": "3D configurator / customizer",
+    "picks": "5",
+    "look_for": "Real-time colorway, engraving, or bundle builders."
+  },
+  {
+    "id": "P04",
+    "group": "page",
+    "name": "Brand story / atelier",
+    "picks": "5",
+    "look_for": "Long-form documentary storytelling about the studio, factory, or craft."
+  },
+  {
+    "id": "P05",
+    "group": "page",
+    "name": "Journal / editorial stories",
+    "picks": "5",
+    "look_for": "Magazine-grade articles with embedded shoppable product modules."
+  },
+  {
+    "id": "P06",
+    "group": "page",
+    "name": "Stockists / flagship spaces",
+    "picks": "5",
+    "look_for": "Interactive store maps, architectural photography, appointment booking."
+  }
+]
