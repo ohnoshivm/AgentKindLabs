@@ -2,7 +2,7 @@
 
 Screenshots kill the part of a great website that matters: the 3 seconds of motion after you scroll. This skill gets agents to record that motion instead.
 
-![Screenshots vs recorded clips](../../docs/awwwards-whiteboard/02-screenshots-vs-motion.png)
+![Screenshots vs recorded clips](docs/02-screenshots-vs-motion.png)
 
 ## What it does
 
@@ -11,16 +11,16 @@ Screenshots kill the part of a great website that matters: the 3 seconds of moti
 3. Records each pick as a 4–12 second MP4 clip and checks the live code behind it (GSAP or WebGL, SVG or video).
 4. Puts every clip on one pan-and-zoom board you can play, search and share.
 
-![Agent pipeline](../../docs/awwwards-whiteboard/03-agent-pipeline.png)
+![Agent pipeline](docs/03-agent-pipeline.png)
 
 On its first run it built a 381-clip board for a studio redesign: 334 curated picks plus 47 Awwwards studio clips, across 31 sections.
 
-![Full board](../../docs/awwwards-whiteboard/01-full-board.png)
+![Full board](docs/01-full-board.png)
 
 ## Start
 
 ```bash
-python3 skills/awwwards-whiteboard/scripts/init.py ~/Projects/acme/inspiration \
+python3 awwwards-whiteboard/scripts/init.py ~/Projects/acme/inspiration \
   --brand "Acme" --domain "B2B developer platform" --preset saas
 ```
 
